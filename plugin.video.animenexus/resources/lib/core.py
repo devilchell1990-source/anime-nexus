@@ -28,20 +28,23 @@ CHANNELS = [
     ('Ani-One Asia', 'UC0wNSTMWIL3qaorLx0jie6A', True),
 ]
 PLAYLISTS = [
-    ('Mobile Suit Gundam Unicorn RE:0096 (official playlist)', 'PLAKqAsKfNksU')
+    ('Mobile Suit Gundam Unicorn RE:0096 (official playlist)', 'PLAKqAsKfNksU'),
+    ('God Mars - official English subtitles', 'PLj2Ugc-vxcWGDWFMIlD5i-gz3u2s4tMa-'),
+    ('We Rent Tsukumogami - official English subtitles', 'PLj2Ugc-vxcWHnPJDXLZMmBqVm37XnI06x'),
+    ('The Gutsy Frog - official English subtitles', 'PLj2Ugc-vxcWG_zTnv_Bzlo_T9tG2xDmzD')
 ]
 GENRES = ['Action','Adventure','Comedy','Drama','Fantasy','Horror','Mystery','Psychological','Romance','Sci-Fi','Slice of Life','Sports','Supernatural','Thriller']
 
 class ApiError(Exception):
     pass
 
-def fetch(url, payload=None, max_bytes=8_000_000):
+def fetch(url, payload=None, max_bytes=8_000_000, timeout=12):
     body = None if payload is None else json.dumps(payload).encode()
     req = urllib.request.Request(url, data=body, headers={
         'Accept':'application/json, application/atom+xml',
-        'Content-Type':'application/json', 'User-Agent':'AnimeNexus/0.1'})
+        'Content-Type':'application/json', 'User-Agent':'AnimeNexus/0.1.1 (+https://github.com/devilchell1990-source/anime-nexus)'})
     try:
-        with urllib.request.urlopen(req, timeout=12) as res:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
             data = res.read(max_bytes + 1)
         if len(data) > max_bytes:
             raise ApiError('Provider response too large.')
@@ -282,6 +285,19 @@ class PublisherSearch:
                     continue
                 result.append(candidates[vid])
         return result
+
+    def search_recent(self,media,ep):
+        from concurrent.futures import ThreadPoolExecutor
+        def one(channel):
+            name,cid,_=channel
+            try:
+                return [dict(v,name=name) for v in self.latest(cid)
+                    if matches(media,v['title'],ep) and
+                    re.search(r'\b(?:full episode|full movie|english (?:dub|sub)|w/subtitles)\b',v['title'],re.I)]
+            except ApiError:
+                return []
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            return [item for batch in pool.map(one,self.channels) for item in batch]
 
     def latest(self,cid):
         import xml.etree.ElementTree as ET

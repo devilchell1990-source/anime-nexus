@@ -15,6 +15,8 @@ import xbmcvfs
 from .core import (ApiError, Catalog, Store, PublisherSearch, CommunityCatalog, GENRES, CHANNELS, PLAYLISTS,
     title, released_count, streaming_links, youtube_id, youtube_route, web_url)
 
+from .free_index import FreeIndex
+
 ADDON=xbmcaddon.Addon()
 BASE=sys.argv[0]
 HANDLE=int(sys.argv[1])
@@ -102,6 +104,7 @@ def menu():
             ('OVA, ONA & Specials','ova')]:
         add(label,'catalog',kind=kind,page=1)
     add('Genres','genres')
+    add('Free Episode Index (browse by available sources)','free_index')
     add('Free Online Publishers','publishers')
     if ADDON.getSetting('community_catalogue').strip():add('Community Online Catalogue','community')
     add('Search Anime','search')
@@ -113,6 +116,9 @@ def menu():
 def searcher():
     return PublisherSearch(STORE,ADDON.getSetting('youtube_key').strip(),
             ADDON.getSetting('region').upper().strip(),ADDON.getSettingBool('asia_sources'))
+
+def index():
+    return FreeIndex(STORE,ADDON.getSetting('region').strip().upper())
 
 def youtube_ready():
     if xbmc.getCondVisibility('System.HasAddon(plugin.video.youtube)'):return True
@@ -154,35 +160,68 @@ def free_sources(aid,ep=None):
     m=CAT.detail(aid)
     ep=ep or 1
     ytreq=youtube_ready()
-    found=0
+    count=0
+    seen=set()
     context=[('Toggle watched for episode %s'%ep,'RunPlugin('+url('toggle',id=aid,ep=ep)+')')]
-    # AniList explicitly identifies these as legal episode links. Only supported YouTube links
-    # are treated as video entries; other sites are linked separately and may require payment.
+    def video(source,qualifier=''):
+        nonlocal count
+        vid=source.get('video')
+        if not vid or vid in seen:return
+        seen.add(vid)
+        if ytreq:
+            count+=1
+            play_item(source['name']+' • '+source['title']+qualifier,vid,source.get('thumb',''),context)
     for source in streaming_links(m,ep):
-        vid=source['video']
-        if vid:
-            found+=1
-            if ytreq:play_item(source['name']+' • '+source['title'],vid,source['thumb'],context)
+        if source['video']:video(source)
     try:
         for v in community().search(aid,ep):
-            found+=1;direct_item(v,context)
+            count+=1;direct_item(v,context)
     except ApiError as exc:
         add('Community catalogue unavailable','message',False,msg=str(exc))
+    errors=[]
+    try:
+        for source in index().search(m,ep):
+            qualifier=' [listed for your region]' if source['relation'] else ' [region unverified]'
+            video(source,qualifier)
+    except ApiError as exc:
+        errors.append(str(exc))
     provider=searcher()
     if provider.key:
         try:
-            for source in provider.search(m,ep):
-                found+=1
-                if ytreq:play_item(source['name']+' • '+source['title'],source['video'],source.get('thumb',''),context)
+            for source in provider.search(m,ep):video(source)
         except ApiError as exc:
-            add('Publisher search unavailable: '+str(exc),'message',False,msg=str(exc))
-    else:
-        add('Enable automatic publisher episode search (optional free API key)','settings',False)
-    if not found:
-        add('No confirmed playable free source found for this episode','message',False,
-            msg='Try browsing the free publishers. Titles and regions vary; this add-on does not use unofficial streams.')
+            errors.append('Additional publisher search: '+str(exc))
+    if not seen:
+        for source in provider.search_recent(m,ep):video(source,' [availability unverified]')
+    if not count:
+        reason='YouTube add-on is required for the listed sources.' if seen and not ytreq else (
+            'No matching episode was found in the free index or publisher feeds. '
+            'Some anime have no free authorised source in your region. Try Free Episode Index to browse listed sources.')
+        if errors:reason+=' Provider errors: '+'; '.join(errors)
+        add('No playable source found for '+('this movie' if m.get('format')=='MOVIE' else 'episode '+str(ep)),
+            'message',False,msg=reason)
+    elif errors:
+        add('Some providers could not be checked','message',False,msg='; '.join(errors))
+    add('Free Episode Index (browse by available sources)','free_index')
     add('Browse Free Online Publishers','publishers')
-    add('All official episode links (may require payment / external app)','provider_links',id=aid,ep=ep)
+    links=streaming_links(m,ep)
+    if links or any(e.get('type')=='STREAMING' for e in m.get('externalLinks') or []):
+        add('Other legal provider links (may require subscription)','provider_links',id=aid,ep=ep)
+    done('videos')
+
+def free_index():
+    groups=index().groups()
+    for group in groups:
+        add(group['label']+' ('+str(group['count'])+' listed videos)','index_episodes',
+            art={'thumb':group['thumb']},group=group['group'])
+    if not groups:notify('No supported free episodes listed for your region.')
+    done('videos')
+
+def index_episodes(group):
+    ready=youtube_ready()
+    for source in index().episodes(group):
+        if ready:
+            play_item(source['title']+(' [region listed]' if source['relation'] else ' [region unverified]'),source['video'],source['thumb'])
     done('videos')
 
 def site_entry(label,link):
@@ -212,7 +251,7 @@ def publishers():
     for label,cid,_ in searcher().channels:
         add(label+' — latest official uploads','publisher_feed',cid=cid)
     add('How to search more free episodes','message',False,
-        msg='Set your own YouTube Data API key in Settings if you want automatic publisher searches. Videos are subject to regional availability. Latest publisher uploads may include trailers.')
+        msg='Automatic free-index and recent-publisher searches work without an Anime Nexus API key. A YouTube Data API key enables a wider optional publisher search. YouTube playback itself may require setup.')
     done()
 
 def feed(cid):
@@ -251,6 +290,8 @@ def run():
         elif action in ('sources','all_sources'):free_sources(aid,ep or 1)
         elif action=='provider_links':provider_links(aid,ep)
         elif action=='publishers':publishers()
+        elif action=='free_index':free_index()
+        elif action=='index_episodes':index_episodes(p['group'])
         elif action=='community':community_list()
         elif action=='publisher_feed':feed(p['cid'])
         elif action=='related':

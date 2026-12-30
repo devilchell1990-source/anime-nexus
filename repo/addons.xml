@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <addons>
-  <addon id="plugin.video.animenexus" name="Anime Nexus" version="0.1.0" provider-name="Anime Nexus">
+  <addon id="plugin.video.animenexus" name="Anime Nexus" version="0.1.1" provider-name="Anime Nexus">
     <requires>
       <import addon="xbmc.python" version="3.0.0" />
       <import addon="plugin.video.youtube" optional="true" />
@@ -17,7 +17,7 @@
       <assets>
         <icon>icon.png</icon>
       </assets>
-      <news>Initial preview: AniList catalog, official sources, YouTube playback and local watchlist.</news>
+      <news>0.1.1: automatic keyless free episode index, region filtering, source-first browse and recent publisher fallback.</news>
     </extension>
   </addon>
   <addon id="repository.animenexus" name="Anime Nexus Repository" version="1.0.0" provider-name="Anime Nexus">

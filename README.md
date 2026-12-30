@@ -1,6 +1,6 @@
 # Anime Nexus for Kodi
 
-Version **0.1.0** — initial public preview for Kodi 21 (Omega) and newer.
+Version **0.1.1** — online source discovery update for Kodi 21 (Omega) and newer.
 
 An original anime-focused video add-on: AniList discovery, episode navigation, free official online sources, and a local watchlist. No local media directory or debrid subscription is required. It uses published links and supported APIs rather than scraping unofficial streaming sites or bypassing provider access restrictions.
 
@@ -12,11 +12,20 @@ An original anime-focused video add-on: AniList discovery, episode navigation, f
 4. **Add-ons → Install from zip file** and choose the downloaded repository ZIP.
 5. **Install from repository → Anime Nexus Repository → Video add-ons → Anime Nexus → Install**.
 6. For in-Kodi YouTube playback, install the **YouTube** video add-on from the official Kodi Add-on Repository and follow its API/account setup as needed.
-7. Open **Anime Nexus** from Video add-ons. Use **Free Online Publishers** to browse official online uploads immediately. Use Search Anime to discover titles.
+7. Open **Anime Nexus** from Video add-ons. Use **Free Episode Index** to browse titles with listed official video links and **Free Online Publishers** for recent uploads. Use Search Anime to discover titles.
 
 The repository index and direct ZIPs live in the GitHub `repo/` folder. Future versions can be installed through Kodi's repository update mechanism. The root `index.html` is intended for GitHub Pages (if the owner enables Pages from the main branch/root), which would provide a convenient Kodi File Manager source at `https://devilchell1990-source.github.io/anime-nexus/`.
 
-Alternative one-off install: [plugin.video.animenexus-0.1.0.zip](https://raw.githubusercontent.com/devilchell1990-source/anime-nexus/main/repo/plugin.video.animenexus/plugin.video.animenexus-0.1.0.zip).
+Alternative one-off install: [plugin.video.animenexus-0.1.1.zip](https://raw.githubusercontent.com/devilchell1990-source/anime-nexus/main/repo/plugin.video.animenexus/plugin.video.animenexus-0.1.1.zip).
+
+## New in 0.1.1
+
+- Automatically searches the public, search-indexable anime.ad video sitemap for official YouTube video references, filtered by anime, episode number, runtime, and region when the index supplies restrictions. No Anime Nexus API key is needed.
+- New **Free Episode Index** menu lists source-first series collections with region-eligible episode links. Unknown territorial status is explicitly labeled.
+- Recent official publisher feed search runs as a fallback, with optional expanded YouTube API search.
+- No media is downloaded or rehosted; playback relies on YouTube's own Kodi add-on and may still require setup. Indexed availability is not a guarantee of successful playback.
+
+Reference: https://anime.ad/about/ and https://anime.ad/sitemap-videos.xml. The index reports only a subset of the complete anime universe. Use the region setting to reflect your actual location.
 
 ## Features
 
