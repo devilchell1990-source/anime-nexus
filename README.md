@@ -1,0 +1,51 @@
+# Anime Nexus for Kodi
+
+Version **0.1.0** — initial public preview for Kodi 21 (Omega) and newer.
+
+An original anime-focused video add-on: AniList discovery, episode navigation, free official online sources, and a local watchlist. No local media directory or debrid subscription is required. It uses published links and supported APIs rather than scraping unofficial streaming sites or bypassing provider access restrictions.
+
+## Install on Kodi
+
+1. Download [repository.animenexus-1.0.0.zip](https://raw.githubusercontent.com/devilchell1990-source/anime-nexus/main/repo/repository.animenexus/repository.animenexus-1.0.0.zip).
+2. Save/copy it onto the Kodi device or an accessible network drive.
+3. In Kodi, open **Settings → System → Add-ons**. Enable **Unknown sources** if you trust this repository.
+4. **Add-ons → Install from zip file** and choose the downloaded repository ZIP.
+5. **Install from repository → Anime Nexus Repository → Video add-ons → Anime Nexus → Install**.
+6. For in-Kodi YouTube playback, install the **YouTube** video add-on from the official Kodi Add-on Repository and follow its API/account setup as needed.
+7. Open **Anime Nexus** from Video add-ons. Use **Free Online Publishers** to browse official online uploads immediately. Use Search Anime to discover titles.
+
+The repository index and direct ZIPs live in the GitHub `repo/` folder. Future versions can be installed through Kodi's repository update mechanism. The root `index.html` is intended for GitHub Pages (if the owner enables Pages from the main branch/root), which would provide a convenient Kodi File Manager source at `https://devilchell1990-source.github.io/anime-nexus/`.
+
+Alternative one-off install: [plugin.video.animenexus-0.1.0.zip](https://raw.githubusercontent.com/devilchell1990-source/anime-nexus/main/repo/plugin.video.animenexus/plugin.video.animenexus-0.1.0.zip).
+
+## Features
+
+- Browse trending, popular, top-rated, airing and upcoming anime, movies, specials and genres; search by title.
+- AniList catalogue, artwork, synopsis, related anime, and episode counts.
+- Free online publisher feeds, including GUNDAM Channel INTL and Anime! on TMS. Optional Muse Asia and Ani-One Asia feeds (region restrictions may apply).
+- Play supported YouTube videos through the existing Kodi YouTube addon.
+- Optional publisher-specific episode search using your own YouTube Data API key. Filters out short clips, obvious trailers, inaccessible regions and non-embeddable results when API metadata is available. Keys are stored only in Kodi add-on settings, not in the repository.
+- AniList legal streaming links shown separately; these may require a subscription, provider app, or browser and are **not** represented as guaranteed playable sources.
+- Manual watchlist and watched/unwatched state, cached catalogue metadata, and next-page navigation.
+
+**Limitations:** not every anime has a free legal online source; publisher availability changes by region, schedule, and membership. The curated Gundam playlist is time-limited. Latest upload feeds include non-episode videos as well. Source matching is heuristic; verify the title before playback. YouTube setup, network access and provider availability are required. There is no automatic progress reporting, Trakt integration or automatic next-episode playback in this preview. Website links may have to be opened manually on TV devices. No KissAnime-style unofficial source scraping or DRM bypass.
+
+## Developer
+
+Python 3.8+ in Kodi; standard library only. No API keys or user account files are included.
+
+```sh
+python -m unittest discover -s tests -v
+python tools/build.py
+```
+
+The build generates ZIPs in `repo/`, the Kodi manifest and MD5, and a simple download index. The Kodi ZIPs each contain a single correctly named add-on directory at their root.
+
+### API documentation
+- [AniList API](https://docs.anilist.co/guide/graphql/)
+- [AniList streaming episode schema](https://docs.anilist.co/reference/object/mediastreamingepisode)
+- [YouTube Data API](https://developers.google.com/youtube/data/reference/rest/v3/search/list)
+- [Kodi YouTube playback routes](https://kodi.wiki/view/Add-on:YouTube)
+- [Kodi add-on structure](https://kodi.wiki/view/Add-on_structure)
+
+**Verification:** local tests and packaging validation are included. Live Kodi playback has not yet been tested on a real Kodi device.
