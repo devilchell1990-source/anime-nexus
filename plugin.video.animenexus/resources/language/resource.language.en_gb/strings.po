@@ -1,0 +1,31 @@
+# Kodi Media Center language file
+msgid ""
+msgstr ""
+"Project-Id-Version: Anime Nexus\n"
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#30001"
+msgid "Discovery and streaming"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Prefer English title when available"
+msgstr ""
+
+msgctxt "#30003"
+msgid "YouTube Data API key (optional, for publisher search)"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Region (ISO 2-letter country code)"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Include Asia-focused official publishers"
+msgstr ""
+
+msgctxt "#30006"
+msgid "Authorised community catalogue URL (optional)"
+msgstr ""

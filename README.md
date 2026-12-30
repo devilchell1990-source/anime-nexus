@@ -30,6 +30,16 @@ Alternative one-off install: [plugin.video.animenexus-0.1.0.zip](https://raw.git
 
 **Limitations:** not every anime has a free legal online source; publisher availability changes by region, schedule, and membership. The curated Gundam playlist is time-limited. Latest upload feeds include non-episode videos as well. Source matching is heuristic; verify the title before playback. YouTube setup, network access and provider availability are required. There is no automatic progress reporting, Trakt integration or automatic next-episode playback in this preview. Website links may have to be opened manually on TV devices. No KissAnime-style unofficial source scraping or DRM bypass.
 
+## Optional community catalogue
+
+Anime Nexus can also load a third-party, user-configured HTTPS JSON catalogue of direct online videos with distribution permission. Set the catalogue URL in Settings. This is not a site scraper: the provider must publish its own direct video or HLS URLs with rights information and AniList IDs. Example schema (the domain is illustrative, not a live provider):
+
+```json
+{"name":"Community animation","entries":[{"anilist_id":123,"episode":1,"title":"Episode 1","url":"https://example.org/episode1.mp4","rights":"CC BY 4.0"}]}
+```
+
+Only HTTPS MP4, WebM, MKV and M3U8 direct links are accepted. The declared rights are displayed but are not independently verified. Use a catalogue you trust and have permission to access.
+
 ## Developer
 
 Python 3.8+ in Kodi; standard library only. No API keys or user account files are included.

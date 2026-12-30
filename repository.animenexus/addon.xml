@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="repository.animenexus" name="Anime Nexus Repository" version="1.0.0" provider-name="Anime Nexus">
+  <extension point="xbmc.addon.repository" name="Anime Nexus Repository">
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/devilchell1990-source/anime-nexus/main/repo/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/devilchell1990-source/anime-nexus/main/repo/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/devilchell1990-source/anime-nexus/main/repo/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Official Anime Nexus update repository</summary>
+    <description lang="en_GB">Install and update Anime Nexus directly from GitHub.</description>
+    <platform>all</platform><license>MIT</license><assets><icon>icon.png</icon></assets>
+  </extension>
+</addon>

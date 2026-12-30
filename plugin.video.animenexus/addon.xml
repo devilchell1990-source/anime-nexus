@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.animenexus" name="Anime Nexus" version="0.1.0" provider-name="Anime Nexus">
+  <requires><import addon="xbmc.python" version="3.0.0"/><import addon="plugin.video.youtube" optional="true"/></requires>
+  <extension point="xbmc.python.pluginsource" library="addon.py"><provides>video</provides></extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Anime discovery and official online streaming</summary>
+    <description lang="en_GB">Browse AniList, find legal anime streams, and play supported online sources in Kodi.</description>
+    <platform>all</platform><license>MIT</license>
+    <source>https://github.com/devilchell1990-source/anime-nexus</source>
+    <assets><icon>icon.png</icon></assets>
+    <news>Initial preview: AniList catalog, official sources, YouTube playback and local watchlist.</news>
+  </extension>
+</addon>
