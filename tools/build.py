@@ -7,6 +7,7 @@ OUT=ROOT/'repo'
 OUT.mkdir(exist_ok=True)
 ids=['plugin.video.animenexus','repository.animenexus']
 addons=ET.Element('addons')
+archives={}
 for aid in ids:
     folder=ROOT/aid
     xml=ET.parse(folder/'addon.xml').getroot()
@@ -22,15 +23,25 @@ for aid in ids:
                 spec.compress_type=zipfile.ZIP_DEFLATED
                 z.writestr(spec,p.read_bytes())
     if (folder/'icon.png').exists():shutil.copyfile(folder/'icon.png',target/'icon.png')
+    archives[aid]=target/filename
     print(target/filename)
 ET.indent(addons,space='  ')
 data=ET.tostring(addons,encoding='utf-8',xml_declaration=True)
 (OUT/'addons.xml').write_bytes(data)
 (OUT/'addons.xml.md5').write_text(hashlib.md5(data).hexdigest(),encoding='ascii')
-repo_zip=next((OUT/'repository.animenexus').glob('*.zip'))
-plugin_zip=next((OUT/'plugin.video.animenexus').glob('*.zip'))
+# Publish flat ZIP links at the site root for Kodi's HTTP directory browser.
+repo_zip=archives['repository.animenexus']
+plugin_zip=archives['plugin.video.animenexus']
+for archive in (repo_zip,plugin_zip):
+    # Remove obsolete root copies only; keep version history inside repo/.
+    for old in ROOT.glob(archive.name.rsplit('-',1)[0]+'-*.zip'):
+        if old.name != archive.name:
+            old.unlink()
+    shutil.copyfile(archive,ROOT/archive.name)
+(ROOT/'.nojekyll').write_text('',encoding='utf-8')
 (ROOT/'index.html').write_text(
-    '<!doctype html><html lang="en"><meta charset="utf-8"><title>Anime Nexus Kodi Repository</title>'
-    '<h1>Anime Nexus Kodi Repository</h1><ul><li><a href="repo/'+repo_zip.relative_to(OUT).as_posix()+'">'+repo_zip.name+
-    '</a></li><li><a href="repo/'+plugin_zip.relative_to(OUT).as_posix()+'">'+plugin_zip.name+'</a></li></ul></html>',
+    '<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><title>Index of /anime-nexus/</title></head>\n'
+    '<body><h1>Index of /anime-nexus/</h1><hr><pre>\n'
+    + ''.join('<a href="'+archive.name+'">'+archive.name+'</a>\n' for archive in (repo_zip,plugin_zip))
+    + '</pre><hr></body>\n</html>\n',
     encoding='utf-8')
